@@ -5,6 +5,7 @@ using Asterism.ViewModels;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform.Storage;
 using SkiaSharp;
@@ -164,6 +165,9 @@ public partial class MainWindow : Window, IAppShell
 
     public void RefreshProfiles()
     {
+        XGraph.LegendTitle = "Horizontal profile";
+        YGraph.LegendTitle = "Vertical profile";
+
         HeatmapDocument? doc = _document;
         if (doc == null || doc.Width <= 0 || doc.Height <= 0)
         {
@@ -177,7 +181,7 @@ public partial class MainWindow : Window, IAppShell
         Rect rect = Heatmap.ContentRect;
         XGraph.ValueOnY = true;
         XGraph.Antialias = _vm.ProfileAntialias;
-        XGraph.LineColor = new SKColor(20, 90, 180);
+        XGraph.LineColor = new SKColor(59, 130, 246); // Crisp Blue
         XGraph.SetMap((float)rect.X, (float)rect.Width);
         int xOffset = _vm.SelectedY * doc.Width;
         if ((uint)_vm.SelectedY < (uint)doc.Height && xOffset + doc.Width <= doc.Values.Length)
@@ -187,7 +191,7 @@ public partial class MainWindow : Window, IAppShell
 
         YGraph.ValueOnY = false;
         YGraph.Antialias = _vm.ProfileAntialias;
-        YGraph.LineColor = new SKColor(170, 40, 40);
+        YGraph.LineColor = new SKColor(239, 68, 68); // Crisp Red
         YGraph.SetMap((float)rect.Y, (float)rect.Height);
         int yOffset = _vm.SelectedX * doc.Height;
         if ((uint)_vm.SelectedX < (uint)doc.Width && yOffset + doc.Height <= doc.TransposedValues.Length)
@@ -229,8 +233,12 @@ public partial class MainWindow : Window, IAppShell
 
     void ApplyFilerColumn()
     {
-        BodyGrid.ColumnDefinitions[0].Width = _vm.FilerCollapsed ? new GridLength(0) : new GridLength(280);
-        FilerPanel.IsVisible = !_vm.FilerCollapsed;
+        bool collapsed = _vm.FilerCollapsed;
+        BodyGrid.ColumnDefinitions[1].Width = collapsed ? new GridLength(0) : new GridLength(1);
+        BodyGrid.ColumnDefinitions[2].MinWidth = collapsed ? 0 : 220;
+        BodyGrid.ColumnDefinitions[2].Width = collapsed ? new GridLength(0) : new GridLength(290);
+        FilerSplitter.IsVisible = !collapsed;
+        FilerPanel.IsVisible = !collapsed;
     }
 
     void TrySetIcon()
@@ -243,6 +251,22 @@ public partial class MainWindow : Window, IAppShell
         catch (Exception)
         {
         }
+    }
+
+    void OnTitleBarPointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+        {
+            if (e.ClickCount == 2)
+                WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+            else
+                BeginMoveDrag(e);
+        }
+    }
+
+    void OnToggleFilerClick(object? sender, RoutedEventArgs e)
+    {
+        _vm.FilerCollapsed = !_vm.FilerCollapsed;
     }
 
     void OnDragOver(object? sender, DragEventArgs e)
@@ -297,7 +321,5 @@ public partial class MainWindow : Window, IAppShell
         e.Handled = true;
     }
 
-    void OnParentClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e) => _ = _vm.GoParentAsync();
-
-    void OnExitClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e) => Close();
+    void OnExitClick(object? sender, RoutedEventArgs e) => Close();
 }

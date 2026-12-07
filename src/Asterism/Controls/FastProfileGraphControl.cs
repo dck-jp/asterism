@@ -13,11 +13,17 @@ public sealed class FastProfileGraphControl : Control
 {
     readonly object _gate = new();
     readonly SKPaint _fill;
+    readonly SKPaint _border;
+    readonly SKPaint _tick;
     readonly SKPaint _grid;
     readonly SKPaint _line;
     readonly SKPaint _marker;
     readonly SKPaint _dot;
+    readonly SKPaint _legendBg;
+    readonly SKPaint _legendBorder;
+    readonly SKPaint _legendText;
     readonly SKPathEffect _dash;
+    readonly SKPathEffect _markerDash;
     readonly ProfileDrawOperation _operation;
     SKPoint[] _points = new SKPoint[256];
     DrawSegment[] _segments = new DrawSegment[256];
@@ -40,11 +46,14 @@ public sealed class FastProfileGraphControl : Control
     public FastProfileGraphControl()
     {
         ClipToBounds = true;
-        _fill = new SKPaint { Color = new SKColor(248, 248, 248), Style = SKPaintStyle.Fill, IsAntialias = false };
-        _dash = SKPathEffect.CreateDash([3f, 3f], 0);
+        _fill = new SKPaint { Color = new SKColor(24, 24, 24), Style = SKPaintStyle.Fill, IsAntialias = false };
+        _border = new SKPaint { Color = new SKColor(150, 150, 150), Style = SKPaintStyle.Stroke, StrokeWidth = 1, IsAntialias = false };
+        _tick = new SKPaint { Color = new SKColor(150, 150, 150), Style = SKPaintStyle.Stroke, StrokeWidth = 1, IsAntialias = false };
+        _dash = SKPathEffect.CreateDash([2f, 3f], 0);
+        _markerDash = SKPathEffect.CreateDash([3f, 3f], 0);
         _grid = new SKPaint
         {
-            Color = new SKColor(176, 176, 176),
+            Color = new SKColor(52, 52, 52),
             Style = SKPaintStyle.Stroke,
             StrokeWidth = 1,
             IsAntialias = false,
@@ -52,20 +61,30 @@ public sealed class FastProfileGraphControl : Control
         };
         _line = new SKPaint
         {
-            Color = new SKColor(20, 90, 180),
+            Color = new SKColor(59, 130, 246),
             Style = SKPaintStyle.Stroke,
-            StrokeWidth = 1,
+            StrokeWidth = 1.25f,
             IsAntialias = false,
             StrokeJoin = SKStrokeJoin.Miter,
         };
         _marker = new SKPaint
         {
-            Color = new SKColor(210, 40, 40),
+            Color = new SKColor(180, 180, 180, 180),
             Style = SKPaintStyle.Stroke,
             StrokeWidth = 1,
             IsAntialias = false,
+            PathEffect = _markerDash,
         };
-        _dot = new SKPaint { Color = new SKColor(210, 40, 40), Style = SKPaintStyle.Fill, IsAntialias = false };
+        _dot = new SKPaint { Color = new SKColor(235, 235, 235), Style = SKPaintStyle.Fill, IsAntialias = true };
+        _legendBg = new SKPaint { Color = new SKColor(18, 18, 18, 230), Style = SKPaintStyle.Fill, IsAntialias = false };
+        _legendBorder = new SKPaint { Color = new SKColor(130, 130, 130), Style = SKPaintStyle.Stroke, StrokeWidth = 1, IsAntialias = false };
+        _legendText = new SKPaint
+        {
+            Color = new SKColor(230, 230, 230),
+            IsAntialias = true,
+            TextSize = 11f,
+            Typeface = SKTypeface.Default,
+        };
         _operation = new ProfileDrawOperation(this);
     }
 
@@ -73,7 +92,9 @@ public sealed class FastProfileGraphControl : Control
 
     public bool Antialias { get; set; }
 
-    public SKColor LineColor { get; set; } = new(20, 90, 180);
+    public SKColor LineColor { get; set; } = new(59, 130, 246);
+
+    public string LegendTitle { get; set; } = "";
 
     public double ScaleMin { get; private set; }
 
@@ -163,11 +184,17 @@ public sealed class FastProfileGraphControl : Control
     {
         base.OnDetachedFromVisualTree(e);
         _fill.Dispose();
+        _border.Dispose();
+        _tick.Dispose();
         _grid.Dispose();
         _line.Dispose();
         _marker.Dispose();
         _dot.Dispose();
+        _legendBg.Dispose();
+        _legendBorder.Dispose();
+        _legendText.Dispose();
         _dash.Dispose();
+        _markerDash.Dispose();
     }
 
     void Choose(Point position)
@@ -187,10 +214,10 @@ public sealed class FastProfileGraphControl : Control
         int pixels = ValueOnY
             ? Math.Max(1, (int)Math.Ceiling(Bounds.Width))
             : Math.Max(1, (int)Math.Ceiling(Bounds.Height));
-        float valueOrigin = 1;
+        float valueOrigin = 4;
         float valueLength = ValueOnY
-            ? Math.Max(1, (float)Bounds.Height - 2)
-            : Math.Max(1, (float)Bounds.Width - 2);
+            ? Math.Max(1, (float)Bounds.Height - 8)
+            : Math.Max(1, (float)Bounds.Width - 8);
 
         lock (_gate)
         {
@@ -250,20 +277,44 @@ public sealed class FastProfileGraphControl : Control
             canvas.ClipRect(new SKRect(0, 0, width, height));
             canvas.DrawRect(new SKRect(0, 0, width, height), _fill);
 
-            float valueOrigin = 1;
-            float valueLength = ValueOnY ? height - 2 : width - 2;
-            for (int i = 0; i < 3; i++)
+            float valueOrigin = 4;
+            float valueLength = ValueOnY ? height - 8 : width - 8;
+
+            const int divisions = 8;
+            for (int i = 0; i <= divisions; i++)
             {
-                float t = i / 2f;
+                float t = i / (float)divisions;
                 if (ValueOnY)
                 {
                     float y = valueOrigin + valueLength * (1f - t);
                     canvas.DrawLine(0, y, width, y, _grid);
+                    canvas.DrawLine(0, y, 4, y, _tick);
+                    canvas.DrawLine(width - 4, y, width, y, _tick);
                 }
                 else
                 {
                     float x = valueOrigin + valueLength * t;
                     canvas.DrawLine(x, 0, x, height, _grid);
+                    canvas.DrawLine(x, 0, x, 4, _tick);
+                    canvas.DrawLine(x, height - 4, x, height, _tick);
+                }
+            }
+
+            const int alongDivisions = 10;
+            for (int i = 1; i < alongDivisions; i++)
+            {
+                float t = i / (float)alongDivisions;
+                if (ValueOnY)
+                {
+                    float x = width * t;
+                    canvas.DrawLine(x, 0, x, height, _grid);
+                    canvas.DrawLine(x, height - 4, x, height, _tick);
+                }
+                else
+                {
+                    float y = height * t;
+                    canvas.DrawLine(0, y, width, y, _grid);
+                    canvas.DrawLine(0, y, 4, y, _tick);
                 }
             }
 
@@ -304,6 +355,24 @@ public sealed class FastProfileGraphControl : Control
                     var dot = ValueOnY ? new SKPoint(along, across) : new SKPoint(across, along);
                     canvas.DrawCircle(dot, 2.5f, _dot);
                 }
+            }
+
+            canvas.DrawRect(new SKRect(0.5f, 0.5f, width - 0.5f, height - 0.5f), _border);
+
+            if (!string.IsNullOrEmpty(LegendTitle))
+            {
+                float textW = _legendText.MeasureText(LegendTitle);
+                float boxW = textW + 28f;
+                float boxH = 16f;
+                float boxX = ValueOnY ? 8f : Math.Max(4f, width - boxW - 4f);
+                float boxY = 4f;
+                var boxRect = new SKRect(boxX + 0.5f, boxY + 0.5f, boxX + boxW - 0.5f, boxY + boxH - 0.5f);
+                canvas.DrawRect(boxRect, _legendBg);
+                canvas.DrawRect(boxRect, _legendBorder);
+
+                float lineY = boxY + boxH * 0.5f;
+                canvas.DrawLine(boxX + 5f, lineY, boxX + 21f, lineY, _line);
+                canvas.DrawText(LegendTitle, boxX + 24f, boxY + 12f, _legendText);
             }
 
             canvas.Restore();

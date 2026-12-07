@@ -77,7 +77,11 @@ public partial class MainWindowViewModel : ObservableObject
     [ObservableProperty] private string _maxText = "-";
     [ObservableProperty] private string _pvText = "-";
     [ObservableProperty] private string _cursorText = "-";
+    [ObservableProperty] private string _cursorCoordText = "-";
+    [ObservableProperty] private string _cursorValueText = "-";
     [ObservableProperty] private string _selectedValueText = "-";
+    [ObservableProperty] private string _headerText = "- Header Not Found -";
+    [ObservableProperty] private string _topLeftCoordText = "(0, 0)";
     [ObservableProperty] private decimal _xValue;
     [ObservableProperty] private decimal _yValue;
     [ObservableProperty] private decimal _xMaximum;
@@ -170,6 +174,8 @@ public partial class MainWindowViewModel : ObservableObject
     public void SetHover(int x, int y, double value)
     {
         string text = FormatValue(value);
+        CursorCoordText = $"( {x} , {y} )";
+        CursorValueText = text;
         CursorText = $"({x}, {y})  {text}";
     }
 
@@ -730,6 +736,7 @@ public partial class MainWindowViewModel : ObservableObject
         FileBytesText = bytes.ToString("N0") + " bytes";
         Title = $"{Path.GetFileName(path)} - {AppInfo.VerInfo}";
         StatusText = Path.GetFileName(path);
+        HeaderText = string.IsNullOrWhiteSpace(doc.Header) ? "- Header Not Found -" : doc.Header;
         UpdateValueText();
         Shell?.ShowDocument(doc);
         Shell?.ShowSelection(0, 0);
@@ -850,11 +857,13 @@ public partial class MainWindowViewModel : ObservableObject
         return sb.ToString();
     }
 
-    void UpdateValueText()
+void UpdateValueText()
     {
         if (_doc == null)
         {
             SelectedValueText = "-";
+            CursorCoordText = "-";
+            CursorValueText = "-";
             CursorText = "-";
             return;
         }
@@ -862,6 +871,8 @@ public partial class MainWindowViewModel : ObservableObject
         double value = _doc.ValueAt(_selX, _selY);
         string text = FormatValue(value);
         SelectedValueText = text;
+        CursorCoordText = $"( {_selX} , {_selY} )";
+        CursorValueText = text;
         CursorText = $"({_selX}, {_selY})  {text}";
     }
 

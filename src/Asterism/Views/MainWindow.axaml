@@ -6,227 +6,394 @@
         x:DataType="vm:MainWindowViewModel"
         Title="{Binding Title}"
         Width="1280"
-        Height="800"
-        MinWidth="960"
-        MinHeight="640"
-        WindowStartupLocation="CenterScreen">
-  <Grid RowDefinitions="Auto,Auto,Auto,*,Auto">
-    <Menu Grid.Row="0">
-      <MenuItem Header="ファイル">
-        <MenuItem Header="開く..." Command="{Binding OpenFileCommand}"/>
-        <MenuItem Header="フォルダを開く..." Command="{Binding OpenFolderCommand}"/>
-        <MenuItem Header="再読込" Command="{Binding ReloadCommand}"/>
-        <Separator/>
-        <MenuItem Header="PNG を保存..." Command="{Binding SavePngCommand}" IsEnabled="{Binding HasDocument}"/>
-        <MenuItem Header="グリッドを保存..." Command="{Binding SaveGridCommand}" IsEnabled="{Binding HasDocument}"/>
-        <MenuItem Header="リストを一括 PNG" Command="{Binding BatchPngCommand}"/>
-        <Separator/>
-        <MenuItem Header="終了" Click="OnExitClick"/>
-      </MenuItem>
-      <MenuItem Header="編集">
-        <MenuItem Header="画像をコピー" Command="{Binding CopyImageCommand}" IsEnabled="{Binding HasDocument}"/>
-        <MenuItem Header="X断面をコピー" Command="{Binding CopyXCommand}" IsEnabled="{Binding HasDocument}"/>
-        <MenuItem Header="Y断面をコピー" Command="{Binding CopyYCommand}" IsEnabled="{Binding HasDocument}"/>
-      </MenuItem>
-      <MenuItem Header="表示">
-        <MenuItem Header="時計回り 90°" Command="{Binding RotateCwCommand}" IsEnabled="{Binding HasDocument}"/>
-        <MenuItem Header="反時計回り 90°" Command="{Binding RotateCcwCommand}" IsEnabled="{Binding HasDocument}"/>
-        <MenuItem Header="180°" Command="{Binding Rotate180Command}" IsEnabled="{Binding HasDocument}"/>
-        <MenuItem Header="左右反転" Command="{Binding FlipHorizontalCommand}" IsEnabled="{Binding HasDocument}"/>
-        <MenuItem Header="上下反転" Command="{Binding FlipVerticalCommand}" IsEnabled="{Binding HasDocument}"/>
-        <Separator/>
-        <MenuItem Header="再描画" Command="{Binding RedrawCommand}" IsEnabled="{Binding HasDocument}"/>
-        <MenuItem Header="生データ" Command="{Binding ShowRawCommand}" IsEnabled="{Binding HasDocument}"/>
-      </MenuItem>
-      <MenuItem Header="ツール">
-        <MenuItem Header="設定..." Command="{Binding OpenSettingsCommand}"/>
-      </MenuItem>
-      <MenuItem Header="ヘルプ">
-        <MenuItem Header="バージョン情報" Command="{Binding ShowAboutCommand}"/>
-      </MenuItem>
-    </Menu>
+        Height="820"
+        MinWidth="1020"
+        MinHeight="680"
+        WindowStartupLocation="CenterScreen"
+        ExtendClientAreaToDecorationsHint="True"
+        ExtendClientAreaChromeHints="PreferSystemChrome"
+        ExtendClientAreaTitleBarHeightHint="34">
+  <Grid RowDefinitions="34,*,24">
 
-    <Border Grid.Row="1" Padding="6,4" Background="#FFF3F3F3">
-      <StackPanel Orientation="Horizontal" Spacing="4">
-        <Button Command="{Binding OpenFileCommand}" ToolTip.Tip="開く" MinWidth="28" Padding="8,4">
-          <TextBlock Text="開く" IsVisible="{Binding ShowStrings}"/>
-        </Button>
-        <Button Command="{Binding ReloadCommand}" ToolTip.Tip="再読込" MinWidth="28" Padding="8,4">
-          <TextBlock Text="再読込" IsVisible="{Binding ShowStrings}"/>
-        </Button>
-        <Button Command="{Binding SavePngCommand}" ToolTip.Tip="PNG を保存" MinWidth="28" Padding="8,4" IsEnabled="{Binding HasDocument}">
-          <TextBlock Text="PNG" IsVisible="{Binding ShowStrings}"/>
-        </Button>
-        <Button Command="{Binding CopyImageCommand}" ToolTip.Tip="画像をコピー" MinWidth="28" Padding="8,4" IsEnabled="{Binding HasDocument}">
-          <TextBlock Text="画像コピー" IsVisible="{Binding ShowStrings}"/>
-        </Button>
-        <Button Command="{Binding RotateCwCommand}" ToolTip.Tip="時計回り 90°" MinWidth="28" Padding="8,4" IsEnabled="{Binding HasDocument}">
-          <TextBlock Text="CW" IsVisible="{Binding ShowStrings}"/>
-        </Button>
-        <Button Command="{Binding RotateCcwCommand}" ToolTip.Tip="反時計回り 90°" MinWidth="28" Padding="8,4" IsEnabled="{Binding HasDocument}">
-          <TextBlock Text="CCW" IsVisible="{Binding ShowStrings}"/>
-        </Button>
-        <Button Command="{Binding Rotate180Command}" ToolTip.Tip="180°" MinWidth="28" Padding="8,4" IsEnabled="{Binding HasDocument}">
-          <TextBlock Text="180" IsVisible="{Binding ShowStrings}"/>
-        </Button>
-        <Button Command="{Binding FlipHorizontalCommand}" ToolTip.Tip="左右反転" MinWidth="28" Padding="8,4" IsEnabled="{Binding HasDocument}">
-          <TextBlock Text="左右" IsVisible="{Binding ShowStrings}"/>
-        </Button>
-        <Button Command="{Binding FlipVerticalCommand}" ToolTip.Tip="上下反転" MinWidth="28" Padding="8,4" IsEnabled="{Binding HasDocument}">
-          <TextBlock Text="上下" IsVisible="{Binding ShowStrings}"/>
-        </Button>
-        <Button Command="{Binding ShowRawCommand}" ToolTip.Tip="生データ" MinWidth="28" Padding="8,4" IsEnabled="{Binding HasDocument}">
-          <TextBlock Text="生データ" IsVisible="{Binding ShowStrings}"/>
-        </Button>
-        <ToggleButton IsChecked="{Binding FilerCollapsed}" ToolTip.Tip="ファイラー" MinWidth="28" Padding="8,4">
-          <TextBlock Text="ファイラー" IsVisible="{Binding ShowStrings}"/>
-        </ToggleButton>
-      </StackPanel>
+    <!-- Row 0: Cursor-Style Integrated TitleBar & Menu -->
+    <Border Grid.Row="0" Background="{StaticResource BgBaseBrush}" BorderBrush="{StaticResource BorderBrushSolid}" BorderThickness="0,0,0,1">
+      <Grid ColumnDefinitions="Auto,Auto,*,140">
+        <!-- App Icon + Embedded Menu -->
+        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center" Margin="10,0,0,0">
+          <Border Width="16" Height="16" Background="#FF242424" BorderBrush="#FF444444" BorderThickness="1" CornerRadius="2" Margin="0,0,6,0" IsHitTestVisible="False">
+            <TextBlock Text="a" FontFamily="Consolas" FontWeight="Bold" FontSize="11" Foreground="#FFE6E6E6" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+          <Menu VerticalAlignment="Center">
+            <MenuItem Header="ファイル">
+              <MenuItem Header="開く..." Command="{Binding OpenFileCommand}"/>
+              <MenuItem Header="フォルダを開く..." Command="{Binding OpenFolderCommand}"/>
+              <MenuItem Header="再読込" Command="{Binding ReloadCommand}"/>
+              <Separator/>
+              <MenuItem Header="PNG を保存..." Command="{Binding SavePngCommand}" IsEnabled="{Binding HasDocument}"/>
+              <MenuItem Header="グリッドを保存..." Command="{Binding SaveGridCommand}" IsEnabled="{Binding HasDocument}"/>
+              <MenuItem Header="リストを一括 PNG" Command="{Binding BatchPngCommand}"/>
+              <Separator/>
+              <MenuItem Header="終了" Click="OnExitClick"/>
+            </MenuItem>
+            <MenuItem Header="編集">
+              <MenuItem Header="画像をコピー" Command="{Binding CopyImageCommand}" IsEnabled="{Binding HasDocument}"/>
+              <MenuItem Header="X断面をコピー" Command="{Binding CopyXCommand}" IsEnabled="{Binding HasDocument}"/>
+              <MenuItem Header="Y断面をコピー" Command="{Binding CopyYCommand}" IsEnabled="{Binding HasDocument}"/>
+            </MenuItem>
+            <MenuItem Header="表示">
+              <MenuItem Header="時計回り 90°" Command="{Binding RotateCwCommand}" IsEnabled="{Binding HasDocument}"/>
+              <MenuItem Header="反時計回り 90°" Command="{Binding RotateCcwCommand}" IsEnabled="{Binding HasDocument}"/>
+              <MenuItem Header="180°" Command="{Binding Rotate180Command}" IsEnabled="{Binding HasDocument}"/>
+              <MenuItem Header="左右反転" Command="{Binding FlipHorizontalCommand}" IsEnabled="{Binding HasDocument}"/>
+              <MenuItem Header="上下反転" Command="{Binding FlipVerticalCommand}" IsEnabled="{Binding HasDocument}"/>
+              <Separator/>
+              <MenuItem Header="再描画" Command="{Binding RedrawCommand}" IsEnabled="{Binding HasDocument}"/>
+              <MenuItem Header="生データウィンドウ" Command="{Binding ShowRawCommand}" IsEnabled="{Binding HasDocument}"/>
+              <Separator/>
+              <MenuItem Header="ファイラー表示切替" Click="OnToggleFilerClick"/>
+            </MenuItem>
+          </Menu>
+        </StackPanel>
+
+        <!-- Settings & Version Info Directly Embedded in TitleBar -->
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center" Margin="4,0,0,0">
+          <Border Width="1" Height="14" Background="{StaticResource BorderBrushSolid}" Margin="2,0,6,0"/>
+          <Button Classes="TitleBarButton" Command="{Binding OpenSettingsCommand}" ToolTip.Tip="設定">
+            <StackPanel Orientation="Horizontal" Spacing="5">
+              <PathIcon Data="{StaticResource IconSettings}" Width="12" Height="12"/>
+              <TextBlock Text="設定" VerticalAlignment="Center"/>
+            </StackPanel>
+          </Button>
+          <Button Classes="TitleBarButton" Command="{Binding ShowAboutCommand}" ToolTip.Tip="バージョン情報">
+            <StackPanel Orientation="Horizontal" Spacing="5">
+              <PathIcon Data="{StaticResource IconInfo}" Width="12" Height="12"/>
+              <TextBlock Text="Ver.情報" VerticalAlignment="Center"/>
+            </StackPanel>
+          </Button>
+        </StackPanel>
+
+        <!-- Drag Region + Centered Window Title -->
+        <Border Grid.Column="2" Background="Transparent" PointerPressed="OnTitleBarPointerPressed">
+          <TextBlock Text="{Binding Title}"
+                     Foreground="{StaticResource TextMutedBrush}"
+                     FontSize="12"
+                     HorizontalAlignment="Center"
+                     VerticalAlignment="Center"
+                     TextTrimming="CharacterEllipsis"
+                     IsHitTestVisible="False"/>
+        </Border>
+
+        <!-- Reserved space for OS Min/Max/Close caption buttons -->
+        <Border Grid.Column="3" Background="Transparent" IsHitTestVisible="False"/>
+      </Grid>
     </Border>
 
-    <Border Grid.Row="2" Padding="6,4" BorderBrush="#FFD0D0D0" BorderThickness="0,0,0,1">
-      <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
-      <StackPanel Orientation="Horizontal" Spacing="8">
-        <StackPanel Orientation="Horizontal" Spacing="4">
-          <TextBlock Text="色" VerticalAlignment="Center"/>
-          <ComboBox Width="150" SelectedIndex="{Binding ColorModeIndex}">
-            <ComboBoxItem>Monochorome</ComboBoxItem>
-            <ComboBoxItem>Rainbow</ComboBoxItem>
-            <ComboBoxItem>BlackPurpleWhite</ComboBoxItem>
-          </ComboBox>
-        </StackPanel>
-        <StackPanel Orientation="Horizontal" Spacing="4">
-          <TextBlock Text="変換" VerticalAlignment="Center"/>
-          <ComboBox Width="90" SelectedIndex="{Binding ConvertModeIndex}">
-            <ComboBoxItem>None</ComboBoxItem>
-            <ComboBoxItem>ln</ComboBoxItem>
-            <ComboBoxItem>log</ComboBoxItem>
-          </ComboBox>
-        </StackPanel>
-        <StackPanel Orientation="Horizontal" Spacing="4">
-          <CheckBox Content="最小" IsChecked="{Binding UseManualMin}" VerticalAlignment="Center"/>
-          <TextBox Width="90" Text="{Binding ManualMin}" Watermark="auto"/>
-        </StackPanel>
-        <StackPanel Orientation="Horizontal" Spacing="4">
-          <CheckBox Content="最大" IsChecked="{Binding UseManualMax}" VerticalAlignment="Center"/>
-          <TextBox Width="90" Text="{Binding ManualMax}" Watermark="auto"/>
-        </StackPanel>
-        <Button Content="再描画" Command="{Binding RedrawCommand}" IsEnabled="{Binding HasDocument}"/>
-        <CheckBox Content="最近傍" IsChecked="{Binding NearestNeighbor}"/>
-        <CheckBox Content="縦横比" IsChecked="{Binding KeepAspect}"/>
-        <CheckBox Content="断面オート" IsChecked="{Binding ProfileAutoscale}"/>
-        <CheckBox Content="AA" IsChecked="{Binding ProfileAntialias}"/>
-      </StackPanel>
-      </ScrollViewer>
-    </Border>
-
-    <Grid x:Name="BodyGrid" Grid.Row="3">
+    <!-- Row 1: Main Workspace (Left: Tabs + Visualizations | Right: Fixed File Selector) -->
+    <Grid x:Name="BodyGrid" Grid.Row="1">
       <Grid.ColumnDefinitions>
-        <ColumnDefinition Width="280" MinWidth="0"/>
-        <ColumnDefinition Width="4"/>
         <ColumnDefinition Width="*"/>
-        <ColumnDefinition Width="4"/>
-        <ColumnDefinition Width="280" MinWidth="180"/>
+        <ColumnDefinition Width="1"/>
+        <ColumnDefinition Width="290" MinWidth="220"/>
       </Grid.ColumnDefinitions>
-      <Grid.RowDefinitions>
-        <RowDefinition Height="*"/>
-        <RowDefinition Height="4"/>
-        <RowDefinition Height="180" MinHeight="80"/>
-      </Grid.RowDefinitions>
 
-      <DockPanel x:Name="FilerPanel" Grid.Row="0" Grid.RowSpan="3" Grid.Column="0" Margin="6">
-        <StackPanel DockPanel.Dock="Top" Spacing="4" Margin="0,0,0,6">
-          <TextBlock Text="{Binding FolderText}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding FolderText}"/>
-          <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="4">
-            <ComboBox x:Name="PatternBox" Grid.Column="0" IsEditable="True" ItemsSource="{Binding Patterns}" Text="{Binding PatternText}" KeyDown="OnPatternKeyDown"/>
-            <Button Grid.Column="1" Content="適用" Command="{Binding ApplyPatternCommand}"/>
-            <Button Grid.Column="2" Content="上へ" Click="OnParentClick"/>
+      <!-- Left Workspace: Original Tab Structure -->
+      <TabControl Grid.Column="0" Background="{StaticResource BgCanvasBrush}">
+        <!-- Tab 1: メインビュー -->
+        <TabItem Header="メインビュー">
+          <Grid Margin="8,8,10,8" ColumnDefinitions="*,270" RowDefinitions="*,Auto,190" ColumnSpacing="14">
+
+            <!-- Top-Left: Left-Top Coord Label + Heatmap -->
+            <Grid Grid.Row="0" Grid.Column="0" ColumnDefinitions="54,*">
+              <StackPanel Grid.Column="0" Spacing="2" Margin="0,2,6,0">
+                <TextBlock Text="左上座標" Foreground="{StaticResource TextMutedBrush}" HorizontalAlignment="Center" FontSize="11"/>
+                <TextBlock Text="{Binding TopLeftCoordText}" FontFamily="Consolas" HorizontalAlignment="Center" FontSize="11"/>
+                <StackPanel VerticalAlignment="Bottom" Margin="0,24,0,0" Spacing="4">
+                  <TextBlock Text="表示形式:" Foreground="{StaticResource TextMutedBrush}" FontSize="11"/>
+                  <ComboBox SelectedIndex="{Binding ConvertModeIndex}" HorizontalAlignment="Stretch" Padding="4,2">
+                    <ComboBoxItem>None</ComboBoxItem>
+                    <ComboBoxItem>ln</ComboBoxItem>
+                    <ComboBoxItem>log</ComboBoxItem>
+                  </ComboBox>
+                </StackPanel>
+              </StackPanel>
+
+              <Border Grid.Column="1" BorderBrush="{StaticResource BorderStrongBrush}" BorderThickness="1" Background="#FF0F0F0F">
+                <controls:HeatmapCanvas x:Name="Heatmap"/>
+              </Border>
+            </Grid>
+
+            <!-- Middle-Left: Min / ColorBar + ColorMode / Max & Manual Range + Redraw -->
+            <StackPanel Grid.Row="1" Grid.Column="0" Spacing="6" Margin="0,8,0,8">
+              <Grid ColumnDefinitions="Auto,118,*,Auto,Auto,118" ColumnSpacing="6" VerticalAlignment="Center">
+                <TextBlock Grid.Column="0" Text="Min:" VerticalAlignment="Center"/>
+                <Border Grid.Column="1" Classes="ReadoutBox">
+                  <TextBlock Text="{Binding MinText}" Classes="ReadoutMono"/>
+                </Border>
+                <Border Grid.Column="2" BorderBrush="{StaticResource BorderStrongBrush}" BorderThickness="1" Height="22">
+                  <Image x:Name="ColorBarImage" Stretch="Fill"/>
+                </Border>
+                <ComboBox Grid.Column="3" Width="116" SelectedIndex="{Binding ColorModeIndex}" ToolTip.Tip="カラーマップ切替">
+                  <ComboBoxItem>Monochorome</ComboBoxItem>
+                  <ComboBoxItem>Rainbow</ComboBoxItem>
+                  <ComboBoxItem>BlackPurpleWhite</ComboBoxItem>
+                </ComboBox>
+                <TextBlock Grid.Column="4" Text="Max:" VerticalAlignment="Center" Margin="4,0,0,0"/>
+                <Border Grid.Column="5" Classes="ReadoutBox">
+                  <TextBlock Text="{Binding MaxText}" Classes="ReadoutMono"/>
+                </Border>
+              </Grid>
+
+              <Grid ColumnDefinitions="Auto,*,Auto,Auto,*" ColumnSpacing="6" VerticalAlignment="Center">
+                <CheckBox Grid.Column="0" Content="最小値を指定:" IsChecked="{Binding UseManualMin}"/>
+                <TextBox Grid.Column="1" Text="{Binding ManualMin}" IsEnabled="{Binding UseManualMin}" Watermark="auto"/>
+                <Button Grid.Column="2" Command="{Binding RedrawCommand}" IsEnabled="{Binding HasDocument}" Padding="10,3">
+                  <StackPanel Orientation="Horizontal" Spacing="5">
+                    <PathIcon Data="{StaticResource IconRefresh}" Width="12" Height="12"/>
+                    <TextBlock Text="再描画"/>
+                  </StackPanel>
+                </Button>
+                <CheckBox Grid.Column="3" Content="最大値を指定:" IsChecked="{Binding UseManualMax}" Margin="6,0,0,0"/>
+                <TextBox Grid.Column="4" Text="{Binding ManualMax}" IsEnabled="{Binding UseManualMax}" Watermark="auto"/>
+              </Grid>
+            </StackPanel>
+
+            <!-- Bottom-Left: Horizontal Profile Graph -->
+            <Grid Grid.Row="2" Grid.Column="0" ColumnDefinitions="54,*" RowDefinitions="*,Auto">
+              <Grid Grid.Row="0" Grid.Column="0" Margin="0,0,6,0" RowDefinitions="Auto,*,Auto,*,Auto">
+                <TextBlock Grid.Row="0" Text="{Binding XScaleMax}" FontFamily="Consolas" FontSize="11" HorizontalAlignment="Right" Foreground="{StaticResource TextMutedBrush}"/>
+                <TextBlock Grid.Row="1" Text="Value" FontSize="11" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center" HorizontalAlignment="Left"/>
+                <TextBlock Grid.Row="2" Text="{Binding XScaleMid}" FontFamily="Consolas" FontSize="11" HorizontalAlignment="Right" Foreground="{StaticResource TextMutedBrush}"/>
+                <TextBlock Grid.Row="4" Text="{Binding XScaleMin}" FontFamily="Consolas" FontSize="11" HorizontalAlignment="Right" Foreground="{StaticResource TextMutedBrush}"/>
+              </Grid>
+              <controls:FastProfileGraphControl x:Name="XGraph" Grid.Row="0" Grid.Column="1"/>
+              <TextBlock Grid.Row="1" Grid.Column="1" Text="Horizontal index (X)" FontSize="11" Foreground="{StaticResource TextMutedBrush}" HorizontalAlignment="Center" Margin="0,3,0,0"/>
+            </Grid>
+
+            <!-- Top-Center: Vertical Profile Graph -->
+            <Grid Grid.Row="0" Grid.Column="1" RowDefinitions="*,Auto,Auto">
+              <controls:FastProfileGraphControl x:Name="YGraph" Grid.Row="0"/>
+              <Grid Grid.Row="1" ColumnDefinitions="Auto,*,Auto,*,Auto" Margin="0,3,0,0">
+                <TextBlock Grid.Column="0" Text="{Binding YScaleMin}" FontFamily="Consolas" FontSize="11" Foreground="{StaticResource TextMutedBrush}"/>
+                <TextBlock Grid.Column="2" Text="{Binding YScaleMid}" FontFamily="Consolas" FontSize="11" Foreground="{StaticResource TextMutedBrush}"/>
+                <TextBlock Grid.Column="4" Text="{Binding YScaleMax}" FontFamily="Consolas" FontSize="11" Foreground="{StaticResource TextMutedBrush}"/>
+              </Grid>
+              <TextBlock Grid.Row="2" Text="Value" FontWeight="SemiBold" FontSize="11" HorizontalAlignment="Center" Margin="0,1,0,0"/>
+            </Grid>
+
+            <!-- Middle & Bottom-Center: X/Y Coordinate Inputs + File Info Readout Panel -->
+            <StackPanel Grid.Row="1" Grid.RowSpan="2" Grid.Column="1" Spacing="8" Margin="0,8,0,0">
+              <Grid ColumnDefinitions="76,*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="6" RowSpacing="6" HorizontalAlignment="Stretch">
+                <TextBlock Grid.Row="0" Grid.Column="0" Text="選択列(X):" VerticalAlignment="Center" HorizontalAlignment="Right"/>
+                <NumericUpDown Grid.Row="0" Grid.Column="1" Minimum="0" Maximum="{Binding XMaximum}" Value="{Binding XValue}" Increment="1" FormatString="0"/>
+                <Button Grid.Row="0" Grid.Column="2" Command="{Binding CopyYCommand}" IsEnabled="{Binding HasDocument}" ToolTip.Tip="垂直プロファイル(列)をコピー" Padding="7,3">
+                  <PathIcon Data="{StaticResource IconCopy}"/>
+                </Button>
+
+                <TextBlock Grid.Row="1" Grid.Column="0" Text="選択行(Y):" VerticalAlignment="Center" HorizontalAlignment="Right"/>
+                <NumericUpDown Grid.Row="1" Grid.Column="1" Minimum="0" Maximum="{Binding YMaximum}" Value="{Binding YValue}" Increment="1" FormatString="0"/>
+                <Button Grid.Row="1" Grid.Column="2" Command="{Binding CopyXCommand}" IsEnabled="{Binding HasDocument}" ToolTip.Tip="水平プロファイル(行)をコピー" Padding="7,3">
+                  <PathIcon Data="{StaticResource IconCopy}"/>
+                </Button>
+              </Grid>
+
+              <!-- ファイル情報 Group Frame -->
+              <Border BorderBrush="{StaticResource BorderBrushSolid}" BorderThickness="1" Background="{StaticResource BgPanelBrush}" Padding="10,8" CornerRadius="2">
+                <StackPanel Spacing="6">
+                  <TextBlock Text="ファイル情報" Foreground="{StaticResource TextMutedBrush}" FontSize="11"/>
+                  <Grid ColumnDefinitions="72,*" RowDefinitions="Auto,Auto" ColumnSpacing="6" RowSpacing="5">
+                    <TextBlock Grid.Row="0" Grid.Column="0" Text="データサイズ:" VerticalAlignment="Center" HorizontalAlignment="Right"/>
+                    <Border Grid.Row="0" Grid.Column="1" Classes="ReadoutBox">
+                      <TextBlock Text="{Binding SizeText}" Classes="ReadoutGreen"/>
+                    </Border>
+
+                    <TextBlock Grid.Row="1" Grid.Column="0" Text="P-V:" VerticalAlignment="Center" HorizontalAlignment="Right"/>
+                    <Border Grid.Row="1" Grid.Column="1" Classes="ReadoutBox">
+                      <TextBlock Text="{Binding PvText}" Classes="ReadoutGreen"/>
+                    </Border>
+                  </Grid>
+
+                  <Border BorderBrush="#FF252525" BorderThickness="0,1,0,0" Padding="0,6,0,0" Margin="0,2,0,0">
+                    <StackPanel Spacing="5">
+                      <TextBlock Text="カーソル位置" Foreground="{StaticResource TextMutedBrush}" FontSize="11"/>
+                      <Grid ColumnDefinitions="72,*" RowDefinitions="Auto,Auto" ColumnSpacing="6" RowSpacing="5">
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="座標:" VerticalAlignment="Center" HorizontalAlignment="Right"/>
+                        <Border Grid.Row="0" Grid.Column="1" Classes="ReadoutBox">
+                          <TextBlock Text="{Binding CursorCoordText}" Classes="ReadoutGreen"/>
+                        </Border>
+
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="値:" VerticalAlignment="Center" HorizontalAlignment="Right"/>
+                        <Border Grid.Row="1" Grid.Column="1" Classes="ReadoutBox">
+                          <TextBlock Text="{Binding CursorValueText}" Classes="ReadoutGreen"/>
+                        </Border>
+                      </Grid>
+                    </StackPanel>
+                  </Border>
+                </StackPanel>
+              </Border>
+            </StackPanel>
           </Grid>
-          <StackPanel Orientation="Horizontal" Spacing="8">
-            <RadioButton Content="Grid" GroupName="LoadKind" IsChecked="{Binding IsGrid}"/>
-            <RadioButton Content="XYZ" GroupName="LoadKind" IsChecked="{Binding IsXyz}"/>
-            <TextBlock Text="Z列" VerticalAlignment="Center"/>
-            <NumericUpDown Width="72" Minimum="3" Maximum="64" Increment="1" FormatString="0" Value="{Binding ZColumn}" IsEnabled="{Binding IsXyz}"/>
-          </StackPanel>
-          <Button Content="フォルダを開く" Command="{Binding OpenFolderCommand}" HorizontalAlignment="Left"/>
-        </StackPanel>
-        <Grid RowDefinitions="*,4,*">
-          <ListBox x:Name="FolderList" Grid.Row="0" ItemsSource="{Binding Folders}" DoubleTapped="OnFolderDoubleTapped" KeyDown="OnFolderKeyDown">
-            <ListBox.ItemsPanel>
-              <ItemsPanelTemplate>
-                <VirtualizingStackPanel/>
-              </ItemsPanelTemplate>
-            </ListBox.ItemsPanel>
-            <ListBox.ItemTemplate>
-              <DataTemplate x:DataType="vm:FolderEntry">
-                <TextBlock Text="{Binding Name}"/>
-              </DataTemplate>
-            </ListBox.ItemTemplate>
-          </ListBox>
-          <GridSplitter Grid.Row="1" ResizeDirection="Rows"/>
-          <ListBox x:Name="FileList" Grid.Row="2" ItemsSource="{Binding Files}" SelectedItem="{Binding SelectedFile}">
-            <ListBox.ItemsPanel>
-              <ItemsPanelTemplate>
-                <VirtualizingStackPanel/>
-              </ItemsPanelTemplate>
-            </ListBox.ItemsPanel>
-            <ListBox.ContextMenu>
-              <ContextMenu>
-                <MenuItem Header="エクスプローラーで開く" Command="{Binding OpenExplorerCommand}"/>
-              </ContextMenu>
-            </ListBox.ContextMenu>
-            <ListBox.ItemTemplate>
-              <DataTemplate x:DataType="vm:FileEntry">
-                <TextBlock Text="{Binding Name}"/>
-              </DataTemplate>
-            </ListBox.ItemTemplate>
-          </ListBox>
-        </Grid>
-      </DockPanel>
-      <GridSplitter Grid.Column="1" Grid.Row="0" Grid.RowSpan="3" ResizeDirection="Columns"/>
+        </TabItem>
 
-      <controls:HeatmapCanvas x:Name="Heatmap" Grid.Column="2" Grid.Row="0" Margin="2"/>
-      <GridSplitter Grid.Column="2" Grid.Row="1" ResizeDirection="Rows"/>
-      <controls:FastProfileGraphControl x:Name="XGraph" Grid.Column="2" Grid.Row="2" Margin="2"/>
+        <!-- Tab 2: 画像の生成 -->
+        <TabItem Header="画像の生成">
+          <ScrollViewer Padding="16">
+            <StackPanel Spacing="16" MaxWidth="620" HorizontalAlignment="Left">
+              <Border Background="{StaticResource BgPanelBrush}" BorderBrush="{StaticResource BorderBrushSolid}" BorderThickness="1" Padding="14" CornerRadius="2">
+                <StackPanel Spacing="10">
+                  <TextBlock Text="現在のヒートマップの出力・変形" FontWeight="SemiBold"/>
+                  <WrapPanel Orientation="Horizontal">
+                    <Button Content="PNG を保存..." Command="{Binding SavePngCommand}" IsEnabled="{Binding HasDocument}" Margin="0,0,8,8"/>
+                    <Button Content="画像をクリップボードへコピー" Command="{Binding CopyImageCommand}" IsEnabled="{Binding HasDocument}" Margin="0,0,8,8"/>
+                    <Button Content="グリッド数値(TXT)を保存..." Command="{Binding SaveGridCommand}" IsEnabled="{Binding HasDocument}" Margin="0,0,8,8"/>
+                  </WrapPanel>
+                  <WrapPanel Orientation="Horizontal">
+                    <Button Content="時計回り 90°" Command="{Binding RotateCwCommand}" IsEnabled="{Binding HasDocument}" Margin="0,0,6,6"/>
+                    <Button Content="反時計回り 90°" Command="{Binding RotateCcwCommand}" IsEnabled="{Binding HasDocument}" Margin="0,0,6,6"/>
+                    <Button Content="180° 回転" Command="{Binding Rotate180Command}" IsEnabled="{Binding HasDocument}" Margin="0,0,6,6"/>
+                    <Button Content="左右反転" Command="{Binding FlipHorizontalCommand}" IsEnabled="{Binding HasDocument}" Margin="0,0,6,6"/>
+                    <Button Content="上下反転" Command="{Binding FlipVerticalCommand}" IsEnabled="{Binding HasDocument}" Margin="0,0,6,6"/>
+                  </WrapPanel>
+                </StackPanel>
+              </Border>
 
-      <GridSplitter Grid.Column="3" Grid.Row="0" Grid.RowSpan="3" ResizeDirection="Columns"/>
-      <controls:FastProfileGraphControl x:Name="YGraph" Grid.Column="4" Grid.Row="0" Margin="2"/>
-      <ScrollViewer Grid.Column="4" Grid.Row="2" Margin="6,2">
-        <StackPanel Spacing="4">
-          <Image x:Name="ColorBarImage" Height="14" Stretch="Fill"/>
-          <TextBlock Text="サイズ"/>
-          <TextBlock Text="{Binding SizeText}"/>
-          <TextBlock Text="{Binding FileBytesText}" FontSize="11" Opacity="0.75"/>
-          <TextBlock Text="Min"/>
-          <TextBlock Text="{Binding MinText}"/>
-          <TextBlock Text="Max"/>
-          <TextBlock Text="{Binding MaxText}"/>
-          <TextBlock Text="P-V"/>
-          <TextBlock Text="{Binding PvText}"/>
-          <TextBlock Text="カーソル"/>
-          <TextBlock Text="{Binding CursorText}" TextWrapping="Wrap"/>
-          <TextBlock Text="選択値"/>
-          <TextBlock Text="{Binding SelectedValueText}"/>
-          <TextBlock Text="X断面"/>
-          <TextBlock Text="{Binding XScaleMin}" FontSize="11"/>
-          <TextBlock Text="{Binding XScaleMid}" FontSize="11"/>
-          <TextBlock Text="{Binding XScaleMax}" FontSize="11"/>
-          <TextBlock Text="Y断面"/>
-          <TextBlock Text="{Binding YScaleMin}" FontSize="11"/>
-          <TextBlock Text="{Binding YScaleMid}" FontSize="11"/>
-          <TextBlock Text="{Binding YScaleMax}" FontSize="11"/>
-          <StackPanel Orientation="Horizontal" Spacing="4">
-            <TextBlock Text="X" VerticalAlignment="Center"/>
-            <NumericUpDown Width="90" Minimum="0" Maximum="{Binding XMaximum}" Value="{Binding XValue}" Increment="1" FormatString="0"/>
-            <TextBlock Text="Y" VerticalAlignment="Center"/>
-            <NumericUpDown Width="90" Minimum="0" Maximum="{Binding YMaximum}" Value="{Binding YValue}" Increment="1" FormatString="0"/>
-          </StackPanel>
-        </StackPanel>
-      </ScrollViewer>
+              <Border Background="{StaticResource BgPanelBrush}" BorderBrush="{StaticResource BorderBrushSolid}" BorderThickness="1" Padding="14" CornerRadius="2">
+                <StackPanel Spacing="10">
+                  <TextBlock Text="フォルダ内ファイルの一括PNG生成" FontWeight="SemiBold"/>
+                  <TextBlock Text="右側ファイルセレクターに表示されている全ファイルを現在のカラー設定・範囲設定で一括変換し、対象フォルダ配下の img フォルダに保存します。" Foreground="{StaticResource TextMutedBrush}" TextWrapping="Wrap"/>
+                  <Button Content="リストを一括 PNG 生成" Command="{Binding BatchPngCommand}" HorizontalAlignment="Left"/>
+                </StackPanel>
+              </Border>
+
+              <Border Background="{StaticResource BgPanelBrush}" BorderBrush="{StaticResource BorderBrushSolid}" BorderThickness="1" Padding="14" CornerRadius="2">
+                <StackPanel Spacing="8">
+                  <TextBlock Text="表示オプション" FontWeight="SemiBold"/>
+                  <CheckBox Content="最近傍補間 (Nearest Neighbor)" IsChecked="{Binding NearestNeighbor}"/>
+                  <CheckBox Content="ヒートマップの縦横比を保つ" IsChecked="{Binding KeepAspect}"/>
+                  <CheckBox Content="断面プロファイルをオートスケールする" IsChecked="{Binding ProfileAutoscale}"/>
+                  <CheckBox Content="断面プロファイルのアンチエイリアス" IsChecked="{Binding ProfileAntialias}"/>
+                </StackPanel>
+              </Border>
+            </StackPanel>
+          </ScrollViewer>
+        </TabItem>
+
+        <!-- Tab 3: ヘッダ -->
+        <TabItem Header="ヘッダ">
+          <DockPanel Margin="12">
+            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="12" Margin="0,0,0,8">
+              <TextBlock Text="ファイルサイズ:" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center"/>
+              <TextBlock Text="{Binding FileBytesText}" FontFamily="Consolas" VerticalAlignment="Center"/>
+              <Button Content="生データテーブルを開く..." Command="{Binding ShowRawCommand}" IsEnabled="{Binding HasDocument}" Margin="12,0,0,0"/>
+            </StackPanel>
+            <TextBox Text="{Binding HeaderText}"
+                     IsReadOnly="True"
+                     AcceptsReturn="True"
+                     TextWrapping="NoWrap"
+                     FontFamily="Consolas, Cascadia Mono, monospace"
+                     VerticalContentAlignment="Top"
+                     Background="#FF0D0D0D"/>
+          </DockPanel>
+        </TabItem>
+      </TabControl>
+
+      <GridSplitter x:Name="FilerSplitter" Grid.Column="1" ResizeDirection="Columns"/>
+
+      <!-- Right Fixed Filer: ファイルセレクター -->
+      <Border x:Name="FilerPanel" Grid.Column="2" Background="{StaticResource BgPanelBrush}">
+        <DockPanel Margin="8,6,8,8">
+          <!-- Filer Title Header -->
+          <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,6">
+            <TextBlock Grid.Column="0" Text="ファイルセレクター" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center"/>
+            <PathIcon Grid.Column="1" Data="{StaticResource IconPin}" Width="11" Height="11" Foreground="{StaticResource TextMutedBrush}"/>
+          </Grid>
+
+          <!-- Folder Path Bar -->
+          <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="4" Margin="0,0,0,6">
+            <TextBlock Grid.Column="0" Text="フォルダ:" VerticalAlignment="Center"/>
+            <TextBox Grid.Column="1" Text="{Binding FolderText}" IsReadOnly="True" ToolTip.Tip="{Binding FolderText}"/>
+            <Button Grid.Column="2" Command="{Binding OpenFolderCommand}" ToolTip.Tip="フォルダを選択" Padding="7,3">
+              <PathIcon Data="{StaticResource IconFolder}"/>
+            </Button>
+          </Grid>
+
+          <!-- Split Folder List (Top) & File Mask + File List (Bottom) -->
+          <Grid RowDefinitions="190,6,Auto,*">
+            <!-- Folder List with Column Header -->
+            <DockPanel Grid.Row="0">
+              <Border DockPanel.Dock="Top" Background="{StaticResource BgSurfaceBrush}" BorderBrush="{StaticResource BorderBrushSolid}" BorderThickness="1,1,1,0" Padding="6,3">
+                <TextBlock Text="フォルダ名" FontSize="11" Foreground="{StaticResource TextMutedBrush}"/>
+              </Border>
+              <ListBox x:Name="FolderList" ItemsSource="{Binding Folders}" DoubleTapped="OnFolderDoubleTapped" KeyDown="OnFolderKeyDown">
+                <ListBox.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <VirtualizingStackPanel/>
+                  </ItemsPanelTemplate>
+                </ListBox.ItemsPanel>
+                <ListBox.ItemTemplate>
+                  <DataTemplate x:DataType="vm:FolderEntry">
+                    <TextBlock Text="{Binding Name}" FontFamily="Consolas, monospace"/>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+            </DockPanel>
+
+            <GridSplitter Grid.Row="1" ResizeDirection="Rows" Background="Transparent"/>
+
+            <!-- File Mask & Data Format Controls -->
+            <StackPanel Grid.Row="2" Spacing="6" Margin="0,4,0,8">
+              <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="4">
+                <TextBlock Grid.Column="0" Text="ファイルマスク:" VerticalAlignment="Center"/>
+                <ComboBox x:Name="PatternBox" Grid.Column="1" IsEditable="True" ItemsSource="{Binding Patterns}" Text="{Binding PatternText}" KeyDown="OnPatternKeyDown" HorizontalAlignment="Stretch"/>
+                <Button Grid.Column="2" Content="適用" Command="{Binding ApplyPatternCommand}"/>
+              </Grid>
+
+              <StackPanel Orientation="Horizontal" Spacing="10" Margin="12,0,0,0">
+                <TextBlock Text="データ形式:" VerticalAlignment="Center"/>
+                <RadioButton Content="ZMap" GroupName="LoadKind" IsChecked="{Binding IsGrid}"/>
+                <RadioButton Content="XYZ" GroupName="LoadKind" IsChecked="{Binding IsXyz}"/>
+              </StackPanel>
+
+              <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right" Margin="0,0,12,0">
+                <TextBlock Text="Zの値:" VerticalAlignment="Center" Foreground="{StaticResource TextMutedBrush}"/>
+                <NumericUpDown Width="64" Minimum="3" Maximum="64" Increment="1" FormatString="0" Value="{Binding ZColumn}" IsEnabled="{Binding IsXyz}"/>
+                <TextBlock Text="列目" VerticalAlignment="Center" Foreground="{StaticResource TextMutedBrush}"/>
+              </StackPanel>
+            </StackPanel>
+
+            <!-- File List with Column Header -->
+            <DockPanel Grid.Row="3">
+              <Border DockPanel.Dock="Top" Background="{StaticResource BgSurfaceBrush}" BorderBrush="{StaticResource BorderBrushSolid}" BorderThickness="1,1,1,0" Padding="6,3">
+                <TextBlock Text="ファイル名" FontSize="11" Foreground="{StaticResource TextMutedBrush}"/>
+              </Border>
+              <ListBox x:Name="FileList" ItemsSource="{Binding Files}" SelectedItem="{Binding SelectedFile}">
+                <ListBox.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <VirtualizingStackPanel/>
+                  </ItemsPanelTemplate>
+                </ListBox.ItemsPanel>
+                <ListBox.ContextMenu>
+                  <ContextMenu>
+                    <MenuItem Header="エクスプローラーで開く" Command="{Binding OpenExplorerCommand}"/>
+                  </ContextMenu>
+                </ListBox.ContextMenu>
+                <ListBox.ItemTemplate>
+                  <DataTemplate x:DataType="vm:FileEntry">
+                    <TextBlock Text="{Binding Name}" FontFamily="Consolas, monospace"/>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+            </DockPanel>
+          </Grid>
+        </DockPanel>
+      </Border>
     </Grid>
 
-    <Border Grid.Row="4" Padding="8,4" Background="#FFF3F3F3">
-      <TextBlock Text="{Binding StatusText}" TextTrimming="CharacterEllipsis"/>
+    <!-- Row 2: Solid Status Bar -->
+    <Border Grid.Row="2" Padding="10,0" Background="{StaticResource BgBaseBrush}" BorderBrush="{StaticResource BorderBrushSolid}" BorderThickness="0,1,0,0">
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBlock Grid.Column="0" Text="{Binding StatusText}" Foreground="{StaticResource TextMutedBrush}" FontSize="11" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+        <TextBlock Grid.Column="1" Text="{Binding FileBytesText}" Foreground="{StaticResource TextMutedBrush}" FontFamily="Consolas" FontSize="11" VerticalAlignment="Center"/>
+      </Grid>
     </Border>
   </Grid>
 </Window>

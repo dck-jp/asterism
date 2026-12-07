@@ -29,7 +29,10 @@ public sealed class HeatmapCanvas : Control
         Focusable = true;
         ClipToBounds = true;
         Cursor = new Cursor(StandardCursorType.Cross);
-        _pen = new Pen(new SolidColorBrush(Color.FromRgb(255, 220, 0)), 1);
+        _pen = new Pen(
+            new SolidColorBrush(Color.FromArgb(230, 255, 255, 255)),
+            1,
+            new DashStyle(new double[] { 3, 3 }, 0));
         DoubleTapped += OnCanvasDoubleTapped;
     }
 
@@ -108,9 +111,11 @@ public sealed class HeatmapCanvas : Control
         InvalidateVisual();
     }
 
+    static readonly IBrush EmptyCanvasBrush = new SolidColorBrush(Color.FromRgb(15, 15, 15));
     public override void Render(DrawingContext context)
     {
         base.Render(context);
+        context.FillRectangle(EmptyCanvasBrush, new Rect(Bounds.Size));
         if (_bitmap == null)
             return;
 

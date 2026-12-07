@@ -4,15 +4,18 @@
         x:Class="Asterism.Views.AboutWindow"
         x:DataType="vm:AboutViewModel"
         Title="バージョン情報"
-        Width="420"
-        Height="280"
+        Width="400"
+        Height="250"
         WindowStartupLocation="CenterOwner"
-        CanResize="False">
+        CanResize="False"
+        Background="{StaticResource BgBaseBrush}">
   <DockPanel Margin="16">
     <Button DockPanel.Dock="Bottom" Content="OK" HorizontalAlignment="Right" MinWidth="88" Click="OnOk" IsDefault="True"/>
-    <StackPanel Spacing="8">
-      <TextBlock Text="{Binding Heading}" FontSize="20"/>
-      <TextBlock Text="{Binding Body}" TextWrapping="Wrap"/>
-    </StackPanel>
+    <Border Background="{StaticResource BgPanelBrush}" BorderBrush="{StaticResource BorderBrushSolid}" BorderThickness="1" Padding="14" Margin="0,0,0,12" CornerRadius="2">
+      <StackPanel Spacing="8">
+        <TextBlock Text="{Binding Heading}" FontSize="16" FontWeight="SemiBold" FontFamily="Consolas, monospace"/>
+        <TextBlock Text="{Binding Body}" Foreground="{StaticResource TextMutedBrush}" TextWrapping="Wrap" FontFamily="Consolas, monospace"/>
+      </StackPanel>
+    </Border>
   </DockPanel>
 </Window>

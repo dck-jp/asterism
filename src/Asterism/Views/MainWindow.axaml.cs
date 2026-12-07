@@ -153,12 +153,18 @@ public partial class MainWindow : Window, IAppShell
     {
         if (bitmap == null)
         {
+            WriteableBitmap? current = _colorBar;
+            _colorBar = null;
             ColorBarImage.Source = null;
+            Heatmap.RetireBitmap(current);
             return;
         }
 
-        _colorBar = PixelBuffer.Copy(_colorBar, bitmap);
+        WriteableBitmap next = PixelBuffer.Copy(_colorBar, bitmap);
+        WriteableBitmap? previous = ReferenceEquals(next, _colorBar) ? null : _colorBar;
+        _colorBar = next;
         ColorBarImage.Source = _colorBar;
+        Heatmap.RetireBitmap(previous);
     }
 
     public void ShowSelection(int x, int y) => Heatmap.SetSelection(x, y);

@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
+using Avalonia.Threading;
 using SkiaSharp;
 
 namespace Asterism.Controls;
@@ -11,7 +12,9 @@ namespace Asterism.Controls;
 public sealed class HeatmapCanvas : Control
 {
     readonly Pen _pen;
+    readonly Queue<RetiredBitmap> _retired = new();
     WriteableBitmap? _bitmap;
+    int _frame;
     HeatmapDocument? _document;
     Rect _dest;
     int _selX;
@@ -87,16 +90,27 @@ public sealed class HeatmapCanvas : Control
 
     public void SetBitmap(SKBitmap source)
     {
-        _bitmap = PixelBuffer.Copy(_bitmap, source);
+        WriteableBitmap next = PixelBuffer.Copy(_bitmap, source);
+        WriteableBitmap? previous = ReferenceEquals(next, _bitmap) ? null : _bitmap;
+        _bitmap = next;
+        RetireBitmap(previous);
         UpdateContentRect();
         InvalidateVisual();
     }
 
     public void ClearBitmap()
     {
-        _bitmap?.Dispose();
+        WriteableBitmap? current = _bitmap;
         _bitmap = null;
+        RetireBitmap(current);
         InvalidateVisual();
+    }
+
+    public void RetireBitmap(WriteableBitmap? bitmap)
+    {
+        if (bitmap == null || ReferenceEquals(bitmap, _bitmap))
+            return;
+        _retired.Enqueue(new RetiredBitmap(bitmap, _frame));
     }
 
     public void SetSelection(int x, int y)
@@ -115,7 +129,14 @@ public sealed class HeatmapCanvas : Control
     public override void Render(DrawingContext context)
     {
         base.Render(context);
+        _frame++;
+        while (_retired.Count > 0 && _frame - _retired.Peek().Frame >= 2)
+            _retired.Dequeue().Bitmap.Dispose();
+
         context.FillRectangle(EmptyCanvasBrush, new Rect(Bounds.Size));
+        if (_retired.Count > 0)
+            Dispatcher.UIThread.Post(InvalidateVisual, DispatcherPriority.Background);
+
         if (_bitmap == null)
             return;
 
@@ -321,4 +342,6 @@ public sealed class HeatmapCanvas : Control
         double cy = fit.Center.Y + _panY;
         return new Rect(cx - zoomW / 2, cy - zoomH / 2, zoomW, zoomH);
     }
+
+    readonly record struct RetiredBitmap(WriteableBitmap Bitmap, int Frame);
 }

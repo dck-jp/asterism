@@ -12,6 +12,8 @@ namespace Asterism.Controls;
 public sealed class FastProfileGraphControl : Control
 {
     readonly object _gate = new();
+
+    // タブを離れてもこのインスタンスは残る。ペイントを detach で破棄すると再表示で落ちる。
     readonly SKPaint _fill;
     readonly SKPaint _border;
     readonly SKPaint _tick;
@@ -42,6 +44,10 @@ public sealed class FastProfileGraphControl : Control
     bool _autoscale = true;
     int _convertMode;
     bool _hasSeries;
+    bool _markerVisible;
+    float _markerAlong;
+    bool _markerHasValue;
+    double _markerValue;
 
     public FastProfileGraphControl()
     {
@@ -104,9 +110,15 @@ public sealed class FastProfileGraphControl : Control
 
     public void SetMap(float origin, float length)
     {
-        _origin = origin;
-        _lengthPx = length;
-        Rebuild();
+        (int pixels, float valueOrigin, float valueLength, bool sized) = Layout();
+        lock (_gate)
+        {
+            _origin = origin;
+            _lengthPx = length;
+            RebuildLocked(pixels, valueOrigin, valueLength, sized);
+        }
+
+        InvalidateVisual();
     }
 
     public void SetSeries(
@@ -119,24 +131,37 @@ public sealed class FastProfileGraphControl : Control
         bool autoscale,
         int convertMode)
     {
-        _buffer = buffer;
-        _offset = offset;
-        _length = length;
-        _markerIndex = markerIndex;
-        _rawMin = rawMin;
-        _rawMax = rawMax;
-        _autoscale = autoscale;
-        _convertMode = convertMode;
-        _hasSeries = length > 0;
-        Rebuild();
+        (int pixels, float valueOrigin, float valueLength, bool sized) = Layout();
+        lock (_gate)
+        {
+            _buffer = buffer;
+            _offset = offset;
+            _length = length;
+            _markerIndex = markerIndex;
+            _rawMin = rawMin;
+            _rawMax = rawMax;
+            _autoscale = autoscale;
+            _convertMode = convertMode;
+            _hasSeries = length > 0;
+            RebuildLocked(pixels, valueOrigin, valueLength, sized);
+        }
+
+        InvalidateVisual();
     }
 
     public void Clear()
     {
-        _hasSeries = false;
-        _length = 0;
-        _pointCount = 0;
-        _segmentCount = 0;
+        lock (_gate)
+        {
+            _buffer = null;
+            _hasSeries = false;
+            _length = 0;
+            _pointCount = 0;
+            _segmentCount = 0;
+            _markerVisible = false;
+            _markerHasValue = false;
+        }
+
         InvalidateVisual();
     }
 
@@ -180,86 +205,107 @@ public sealed class FastProfileGraphControl : Control
             e.Pointer.Capture(null);
     }
 
-    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
-    {
-        base.OnDetachedFromVisualTree(e);
-        _fill.Dispose();
-        _border.Dispose();
-        _tick.Dispose();
-        _grid.Dispose();
-        _line.Dispose();
-        _marker.Dispose();
-        _dot.Dispose();
-        _legendBg.Dispose();
-        _legendBorder.Dispose();
-        _legendText.Dispose();
-        _dash.Dispose();
-        _markerDash.Dispose();
-    }
-
     void Choose(Point position)
     {
-        if (_length <= 0 || _lengthPx == 0)
+        int length;
+        float origin;
+        float lengthPx;
+        bool valueOnY;
+        lock (_gate)
+        {
+            length = _length;
+            origin = _origin;
+            lengthPx = _lengthPx;
+            valueOnY = ValueOnY;
+        }
+
+        if (length <= 0 || lengthPx == 0)
             return;
-        float along = ValueOnY ? (float)position.X : (float)position.Y;
-        double index = ((along - _origin) / _lengthPx) * _length - 0.5;
+        float along = valueOnY ? (float)position.X : (float)position.Y;
+        double index = ((along - origin) / lengthPx) * length - 0.5;
         int chosen = (int)Math.Round(index);
-        if (chosen < 0 || chosen >= _length)
+        if (chosen < 0 || chosen >= length)
             return;
         IndexChosen?.Invoke(chosen);
     }
 
-    void Rebuild()
+    (int Pixels, float ValueOrigin, float ValueLength, bool Sized) Layout()
     {
-        int pixels = ValueOnY
+        bool valueOnY = ValueOnY;
+        int pixels = valueOnY
             ? Math.Max(1, (int)Math.Ceiling(Bounds.Width))
             : Math.Max(1, (int)Math.Ceiling(Bounds.Height));
-        float valueOrigin = 4;
-        float valueLength = ValueOnY
+        float valueLength = valueOnY
             ? Math.Max(1, (float)Bounds.Height - 8)
             : Math.Max(1, (float)Bounds.Width - 8);
+        bool sized = Bounds.Width > 1 && Bounds.Height > 1;
+        return (pixels, 4, valueLength, sized);
+    }
 
+    void Rebuild()
+    {
+        (int pixels, float valueOrigin, float valueLength, bool sized) = Layout();
         lock (_gate)
-        {
-            if (!_hasSeries || _buffer == null || _length <= 0 || Bounds.Width <= 1 || Bounds.Height <= 1)
-            {
-                _pointCount = 0;
-                _segmentCount = 0;
-                ScaleMin = _rawMin;
-                ScaleMax = _rawMax;
-            }
-            else
-            {
-                int cap = pixels * 2 + 4;
-                if (_points.Length < cap)
-                    Array.Resize(ref _points, cap);
-                if (_segments.Length < cap)
-                    Array.Resize(ref _segments, cap);
+            RebuildLocked(pixels, valueOrigin, valueLength, sized);
+        InvalidateVisual();
+    }
 
-                ReadOnlySpan<double> samples = _buffer.AsSpan(_offset, _length);
-                ProfileDecimator.ComputeScale(samples, _convertMode, _autoscale, _rawMin, _rawMax, out double scaleMin, out double scaleMax);
-                _scaleMin = scaleMin;
-                _scaleMax = scaleMax;
-                ScaleMin = scaleMin;
-                ScaleMax = scaleMax;
-                _pointCount = ProfileDecimator.Decimate(
-                    samples,
-                    pixels,
-                    _origin,
-                    _lengthPx == 0 ? 1 : _lengthPx,
-                    scaleMin,
-                    scaleMax,
-                    _convertMode,
-                    ValueOnY,
-                    valueOrigin,
-                    valueLength,
-                    _points,
-                    _segments,
-                    out _segmentCount);
-            }
+    void RebuildLocked(int pixels, float valueOrigin, float valueLength, bool sized)
+    {
+        double[]? buffer = _buffer;
+        bool rangeOk = buffer != null
+            && _length > 0
+            && _offset >= 0
+            && (long)_offset + _length <= buffer.Length;
+
+        if (!_hasSeries || buffer == null || !rangeOk || !sized)
+        {
+            _pointCount = 0;
+            _segmentCount = 0;
+            _scaleMin = _rawMin;
+            _scaleMax = _rawMax;
+            ScaleMin = _rawMin;
+            ScaleMax = _rawMax;
+        }
+        else
+        {
+            int cap = pixels * 2 + 4;
+            if (_points.Length < cap)
+                Array.Resize(ref _points, cap);
+            if (_segments.Length < cap)
+                Array.Resize(ref _segments, cap);
+
+            ReadOnlySpan<double> samples = buffer.AsSpan(_offset, _length);
+            ProfileDecimator.ComputeScale(samples, _convertMode, _autoscale, _rawMin, _rawMax, out double scaleMin, out double scaleMax);
+            _scaleMin = scaleMin;
+            _scaleMax = scaleMax;
+            ScaleMin = scaleMin;
+            ScaleMax = scaleMax;
+            _pointCount = ProfileDecimator.Decimate(
+                samples,
+                pixels,
+                _origin,
+                _lengthPx == 0 ? 1 : _lengthPx,
+                scaleMin,
+                scaleMax,
+                _convertMode,
+                ValueOnY,
+                valueOrigin,
+                valueLength,
+                _points,
+                _segments,
+                out _segmentCount);
         }
 
-        InvalidateVisual();
+        _markerVisible = false;
+        _markerHasValue = false;
+        if (_hasSeries && buffer != null && rangeOk && (uint)_markerIndex < (uint)_length)
+        {
+            float lengthPx = _lengthPx == 0 ? 1 : _lengthPx;
+            _markerAlong = ProfileDecimator.Along(_markerIndex, _length, _origin, lengthPx);
+            _markerHasValue = ProfileDecimator.TryConvert(buffer[_offset + _markerIndex], _convertMode, out _markerValue);
+            _markerVisible = true;
+        }
     }
 
     void Draw(SKCanvas canvas)
@@ -335,18 +381,18 @@ public sealed class FastProfileGraphControl : Control
                 }
             }
 
-            if (_hasSeries && _buffer != null && (uint)_markerIndex < (uint)_length)
+            if (_markerVisible)
             {
-                float along = ProfileDecimator.Along(_markerIndex, _length, _origin, _lengthPx == 0 ? 1 : _lengthPx);
+                float along = _markerAlong;
                 if (ValueOnY)
                     canvas.DrawLine(along, 0, along, height, _marker);
                 else
                     canvas.DrawLine(0, along, width, along, _marker);
 
-                if (ProfileDecimator.TryConvert(_buffer[_offset + _markerIndex], _convertMode, out double converted))
+                if (_markerHasValue)
                 {
                     double span = _scaleMax - _scaleMin;
-                    float t = span == 0 ? 0.5f : (float)((converted - _scaleMin) / span);
+                    float t = span == 0 ? 0.5f : (float)((_markerValue - _scaleMin) / span);
                     if (t < 0) t = 0;
                     if (t > 1) t = 1;
                     float across = ValueOnY

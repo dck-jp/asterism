@@ -28,23 +28,19 @@
 
 ## System Requirements
 
-- **OS**: Windows 10 or later (64-bit recommended)
-- **.NET**: Not required - Runtime is included in the download!
+- **OS**: Windows 10 or later, x64
+- **.NET**: Not required for the published build. It is a NativeAOT executable.
 
 ## Installation
 
 ### Option 1: Download Pre-built Binary (Recommended)
 
 1. Go to the [Releases](https://github.com/dck-jp/asterism/releases) page
-2. Download the latest version ZIP file
-   - **asterism-win-x64.zip** for 64-bit Windows (recommended) - ~40MB download, ~120MB extracted
-   - **asterism-win-x86.zip** for 32-bit Windows - ~35MB download, ~100MB extracted
+2. Download **asterism-win-x64.zip**
 3. Extract to any folder
 4. Run `asterism.exe`
 
-**No .NET installation required!** - Everything is included in the download.
-
-> **Note**: The download size is larger because it includes the .NET 10 runtime. This ensures the application runs on any Windows 10+ system without additional setup.
+**No .NET installation required.** The release build is NativeAOT for win-x64. 32-bit Windows is not supported.
 
 ### Option 2: Build from Source
 
@@ -53,12 +49,15 @@
 git clone https://github.com/dck-jp/asterism.git
 cd asterism
 
-# Build the project
-dotnet build -c Release
+# Test and build
+dotnet test -c Release
+dotnet build src/Asterism/Asterism.csproj -c Release
 
-# Run the application
-cd bin\Release
-asterism.exe
+# Publish the NativeAOT executable
+dotnet publish src/Asterism/Asterism.csproj -c Release -r win-x64
+
+# Run the managed build
+bin\Release\asterism.exe
 ```
 
 ## Usage
@@ -75,10 +74,11 @@ asterism.exe
 
 ### Batch Image Generation
 
-1. Open the "Image" tab
-2. Click "Generate batch images" button
-3. All files in the current file list will be converted to images
-4. Images are saved in an `img` folder within your selected directory
+1. Open a folder in the file list
+2. Choose **ファイル → リストを一括 PNG**
+3. Each file in the current list is written to `img/<filename>.png` under that folder
+
+Row and column profiles stay aligned with the heatmap, including while zooming. Rotation is limited to 90°, 180°, and horizontal or vertical flips. Arbitrary-angle rotation is not available.
 
 ## Data File Format
 
@@ -129,18 +129,17 @@ X2  Y2  Z2
 
 This project uses the following libraries:
 
-- [CodeD.CSV2Heatmap](https://www.nuget.org/packages/CodeD.CSV2Heatmap/) (1.0.2)
-- [DockPanelSuite](https://github.com/dockpanelsuite/dockpanelsuite) (3.1.1)
-- [DockPanelSuite.ThemeVS2015](https://github.com/dockpanelsuite/dockpanelsuite) (3.1.1)
-- [ZedGraph](https://github.com/ZedGraph/ZedGraph) (5.2.1)
-
-Icons: [Fugue Icons](https://p.yusukekamiyamane.com/) by Yusuke Kamiyamane
+- [Avalonia](https://github.com/AvaloniaUI/Avalonia) (11.3.23)
+- [SkiaSharp](https://github.com/mono/SkiaSharp) (2.88.9, via Avalonia.Skia)
+- [CodeD.CSV2Heatmap](https://www.nuget.org/packages/CodeD.CSV2Heatmap/) (1.3.0)
+- [UTF.Unknown](https://github.com/CharsetDetector/UTF-unknown) (2.5.1, via CSV2Heatmap)
+- [CommunityToolkit.Mvvm](https://github.com/CommunityToolkit/dotnet) (8.4.2)
 
 ## License
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
-Copyright (c) 2009-2025 dck-jp
+Copyright (c) 2009-2026 dck-jp
 
 ## Contributing
 
@@ -151,6 +150,13 @@ Contributions are welcome! Please feel free to submit issues or pull requests.
 dck-jp
 
 ## Changelog
+
+### Version 4.0.0α (2026)
+- Replaced WinForms, DockPanelSuite, and ZedGraph with Avalonia 11.3.23
+- Publish a win-x64 NativeAOT build
+- Draw row and column profiles directly with Skia, using min-max decimation
+- Store settings in `config.json` (`config.xml` is not migrated)
+- Removed arbitrary-angle rotation
 
 ### Version 3.0.0 (2025)
 - Upgraded to .NET 10.0

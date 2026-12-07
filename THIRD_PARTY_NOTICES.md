@@ -1,43 +1,45 @@
 # Third-Party Notices
 
-This project uses third-party libraries or other resources that may be distributed under licenses different from the asterism software.
+This project uses third-party libraries that may be distributed under licenses different from the asterism software.
 
 ## Components
 
+### Avalonia
+- Version: 11.3.23 (`Avalonia`, `Avalonia.Desktop`, `Avalonia.Themes.Fluent`, `Avalonia.Fonts.Inter`, `Avalonia.Skia`)
+- Copyright: AvaloniaUI OÜ and contributors
+- License: MIT License
+- Repository: https://github.com/AvaloniaUI/Avalonia
+
+### SkiaSharp
+- Version: 2.88.9 (pulled in by Avalonia.Skia; CodeD.CSV2Heatmap 1.3.0 targets 2.88.8)
+- Copyright: Microsoft Corporation and contributors
+- License: MIT License
+- Repository: https://github.com/mono/SkiaSharp
+
 ### CodeD.CSV2Heatmap
-- Version: 1.0.2
+- Version: 1.3.0
 - Copyright: CodeD
 - License: MIT License
 - NuGet: https://www.nuget.org/packages/CodeD.CSV2Heatmap/
 
-### DockPanelSuite
-- Version: 3.1.1
-- Copyright: Weifen Luo and other contributors
+### UTF.Unknown
+- Version: 2.5.1 (dependency of CodeD.CSV2Heatmap)
+- Copyright: UTF.Unknown contributors
+- License: Mozilla Public License 1.1
+- Repository: https://github.com/CharsetDetector/UTF-unknown
+- License text: https://www.mozilla.org/MPL/1.1/
+
+### CommunityToolkit.Mvvm
+- Version: 8.4.2
+- Copyright: .NET Foundation and contributors
 - License: MIT License
-- Repository: https://github.com/dockpanelsuite/dockpanelsuite
-
-### DockPanelSuite.ThemeVS2015
-- Version: 3.1.1
-- Copyright: Weifen Luo and other contributors
-- License: MIT License
-- Repository: https://github.com/dockpanelsuite/dockpanelsuite
-
-### ZedGraph
-- Version: 5.2.1
-- Copyright: ZedGraph Development Team
-- License: LGPL v2.1
-- Repository: https://github.com/ZedGraph/ZedGraph
-
-### Fugue Icons
-- Copyright: Yusuke Kamiyamane
-- License: Creative Commons Attribution 3.0 License
-- Website: https://p.yusukekamiyamane.com/
+- Repository: https://github.com/CommunityToolkit/dotnet
 
 ---
 
 ## Detailed License Information
 
-### MIT License (CodeD.CSV2Heatmap, DockPanelSuite)
+### MIT License (Avalonia, SkiaSharp, CodeD.CSV2Heatmap, CommunityToolkit.Mvvm)
 
 ```
 MIT License
@@ -61,12 +63,8 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### LGPL v2.1 (ZedGraph)
+### Mozilla Public License 1.1 (UTF.Unknown)
 
-ZedGraph is licensed under the GNU Lesser General Public License v2.1.
-For the full license text, please see: https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html
-
-### Creative Commons Attribution 3.0 (Fugue Icons)
-
-Fugue Icons are licensed under the Creative Commons Attribution 3.0 License.
-For the full license text, please see: https://creativecommons.org/licenses/by/3.0/
+UTF.Unknown is licensed under the Mozilla Public License Version 1.1.
+The full license text is at https://www.mozilla.org/MPL/1.1/.
+Source is available at https://github.com/CharsetDetector/UTF-unknown.

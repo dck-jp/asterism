@@ -1,0 +1,18 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Asterism.ViewModels"
+        x:Class="Asterism.Views.AboutWindow"
+        x:DataType="vm:AboutViewModel"
+        Title="バージョン情報"
+        Width="420"
+        Height="280"
+        WindowStartupLocation="CenterOwner"
+        CanResize="False">
+  <DockPanel Margin="16">
+    <Button DockPanel.Dock="Bottom" Content="OK" HorizontalAlignment="Right" MinWidth="88" Click="OnOk" IsDefault="True"/>
+    <StackPanel Spacing="8">
+      <TextBlock Text="{Binding Heading}" FontSize="20"/>
+      <TextBlock Text="{Binding Body}" TextWrapping="Wrap"/>
+    </StackPanel>
+  </DockPanel>
+</Window>

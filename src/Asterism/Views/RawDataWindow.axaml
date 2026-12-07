@@ -1,0 +1,26 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Asterism.ViewModels"
+        x:Class="Asterism.Views.RawDataWindow"
+        x:DataType="vm:RawDataViewModel"
+        Title="生データ"
+        Width="760"
+        Height="560"
+        WindowStartupLocation="CenterOwner">
+  <DockPanel Margin="8">
+    <TextBlock DockPanel.Dock="Top" Text="{Binding Note}" Margin="0,0,0,6"/>
+    <TextBox DockPanel.Dock="Top" Text="{Binding Header}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" Height="96" Margin="0,0,0,6"/>
+    <ListBox ItemsSource="{Binding Lines}">
+      <ListBox.ItemsPanel>
+        <ItemsPanelTemplate>
+          <VirtualizingStackPanel/>
+        </ItemsPanelTemplate>
+      </ListBox.ItemsPanel>
+      <ListBox.ItemTemplate>
+        <DataTemplate x:DataType="vm:RawLine">
+          <TextBlock Text="{Binding Text}" FontFamily="Consolas"/>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+  </DockPanel>
+</Window>

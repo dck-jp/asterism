@@ -3,6 +3,12 @@ TODO:
 	PictureBoxの再描画の問題
 	空のフォルダ表示のときの処理
 
+2026/12/07 4.0.0α
+	+ WinForms / DockPanelSuite / ZedGraph を廃止し、Avalonia 11.3.23 と NativeAOT (win-x64) へ移行
+	+ 断面グラフを割り当てなしの Min-Max 間引きと Skia 直描きに変更
+	+ 設定形式を config.json に変更（旧 config.xml は引き継がない）
+	- 任意角度の回転を廃止（90° / 180° / 反転はセルの並べ替えのみ）
+
 2014/12/16 2.0.2β
 	- ファイルサイズが大きいと読めないバグの修正
 2014/12/16 2.0.1β
